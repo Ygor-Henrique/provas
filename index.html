@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduBuilder — Criador de Atividades Educacionais</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css?v=5"/>
+</head>
+<body>
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-brand" style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="display:flex; align-items:center;">
+        <div class="brand-icon">✦</div>
+        <span>EduBuilder</span>
+      </div>
+      <button class="mobile-close-btn" onclick="toggleSidebar()" style="display:none; background:none; border:none; color:rgba(255,255,255,0.7); font-size:1.2rem; cursor:pointer;">✕</button>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Questões</div>
+      <button class="nav-btn" onclick="addQuestion('multiple-choice')"><span class="nav-icon">◉</span>Múltipla Escolha</button>
+      <button class="nav-btn nav-btn-premium" onclick="addQuestion('multiple-choice-2col')"><span class="nav-icon">⚇</span>Múltipla Escolha (2 Col) <span class="crown">👑</span></button>
+      <button class="nav-btn nav-btn-premium" onclick="addQuestion('true-false')"><span class="nav-icon">⊙</span>Verdadeiro / Falso <span class="crown">👑</span></button>
+      <button class="nav-btn" onclick="addQuestion('fill-blank')"><span class="nav-icon">__</span>Completar Lacunas</button>
+      <button class="nav-btn" onclick="addQuestion('discursive')"><span class="nav-icon">✍</span>Discursiva (Com Linhas)</button>
+      <button class="nav-btn" onclick="addQuestion('discursive-empty')"><span class="nav-icon">⬜</span>Discursiva (Sem Linhas)</button>
+      <button class="nav-btn" onclick="addQuestion('word-bank')"><span class="nav-icon">📝</span>Banco de Palavras</button>
+      <button class="nav-btn" onclick="addQuestion('matching')"><span class="nav-icon">⚡</span>Associação</button>
+      <button class="nav-btn" onclick="addQuestion('ordering')"><span class="nav-icon">⇅</span>Ordenação</button>
+      <button class="nav-btn nav-btn-premium" onclick="addQuestion('table')"><span class="nav-icon">▦</span>Tabela <span class="crown">👑</span></button>
+      <button class="nav-btn" onclick="addQuestion('image-label')"><span class="nav-icon">🗺</span>Imagem + Legenda</button>
+      <button class="nav-btn" onclick="addQuestion('essay')"><span class="nav-icon">📄</span>Produção de Texto</button>
+      <button class="nav-btn" onclick="addQuestion('calculation')"><span class="nav-icon">🔢</span>Cálculo / Resolução</button>
+
+      <div class="nav-divider"></div>
+      <div class="nav-section-label">Configurações</div>
+      <button class="nav-btn" onclick="openSettings()"><span class="nav-icon">⚙</span>Estilo &amp; Tema</button>
+      <button class="nav-btn" onclick="toggleAnswerKey()"><span class="nav-icon">✓</span><span id="answer-key-label">Ver Gabarito</span></button>
+      <button class="nav-btn" onclick="toggleStudentInfo()"><span class="nav-icon">👤</span><span id="student-info-toggle">Ocultar Info Aluno</span></button>
+      <button class="nav-btn" onclick="toggleInstructions()"><span class="nav-icon">📋</span><span id="instructions-toggle">Ocultar Instruções</span></button>
+      <div class="nav-divider"></div>
+      <button class="nav-btn export-btn" onclick="exportToPDF()"><span class="nav-icon">⬇</span>Exportar PDF</button>
+      <div class="nav-divider"></div>
+      <button class="nav-btn" style="background:rgba(255,255,255,.05)" onclick="exportSheet()"><span class="nav-icon">💾</span>Salvar Modelo</button>
+      <button class="nav-btn" style="background:rgba(255,255,255,.05); margin-top:3px" onclick="document.getElementById('import-json-upload').click()"><span class="nav-icon">📂</span>Importar Modelo</button>
+      <input type="file" id="import-json-upload" accept=".json" style="display:none" onchange="importSheet(event)"/>
+    </nav>
+    <div class="sidebar-footer">EduBuilder v3.1</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main id="main-content" class="main-content">
+    <div class="topbar">
+      <button class="topbar-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title">Editor de Atividades</div>
+      <div class="topbar-actions">
+        <button class="topbar-btn" id="btn-undo" onclick="undo()" title="Desfazer">🔙</button>
+        <button class="topbar-btn" id="btn-redo" onclick="redo()" title="Refazer">🔜</button>
+        <button class="topbar-btn" id="btn-eraser" onclick="toggleEraserMode()" title="Ativar/Desativar Borracha">🧽 Apagar</button>
+        <div style="width:1px; background:rgba(255,255,255,0.1); margin:0 4px;"></div>
+        <button class="topbar-btn" onclick="clearAll()">🗑 Limpar</button>
+        <button class="topbar-btn primary" onclick="exportToPDF()" title="Exportar PDF">⬇ PDF</button>
+        <div style="width:1px;background:rgba(255,255,255,0.12);margin:0 6px;"></div>
+        <button class="auth-topbar-btn" id="auth-topbar-btn" onclick="openAuthModal()">
+          <span id="auth-btn-avatar" class="auth-avatar" style="display:none"></span>
+          <span id="auth-btn-label">Entrar</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="document-wrapper" class="document-wrapper">
+      <div id="edu-document" class="edu-document">
+
+        <!-- HEADER: só imagem + título -->
+        <header id="doc-header" class="doc-header">
+          <div class="header-logo-resizable" id="logo-resizable-wrapper">
+            <div class="logo-placeholder" id="logo-placeholder" onclick="triggerLogoUpload()" title="Clique para inserir imagem">
+              <span class="logo-icon">🏫</span>
+              <span class="logo-hint">Clique para inserir imagem do cabeçalho</span>
+              <input type="file" id="logo-upload" accept="image/*" style="display:none" onchange="handleLogoUpload(event)"/>
+            </div>
+            <img id="logo-img" src="" alt="Logo" class="logo-img" style="display:none" onclick="triggerLogoUpload()" title="Clique para trocar a imagem"/>
+          </div>
+          <div class="title-resizable">
+            <div
+              class="doc-main-title editable"
+              contenteditable="true"
+              data-placeholder="AVALIAÇÃO DE MATEMÁTICA"
+            >AVALIAÇÃO DE MATEMÁTICA</div>
+          </div>
+          <div class="title-size-controls">
+            <button class="title-size-btn" onclick="changeTitleSize(-2)">A−</button>
+            <button class="title-size-btn" onclick="changeTitleSize(2)">A+</button>
+          </div>
+        </header>
+
+        <!-- STUDENT INFO -->
+        <div class="student-info-bar" id="student-info">
+          <button class="section-close" onclick="toggleStudentInfo()" title="Ocultar">✕</button>
+          <div class="info-field">
+            <span class="info-label">Nome:</span><span class="info-line"></span>
+          </div>
+          <div class="info-field compact">
+            <span class="info-label">Turma:</span><span class="info-line short"></span>
+          </div>
+          <div class="info-field compact">
+            <span class="info-label">Data:</span><span class="info-line short"></span>
+          </div>
+          <div class="info-field compact">
+            <span class="info-label">Nº:</span><span class="info-line tiny"></span>
+          </div>
+        </div>
+
+        <!-- INSTRUCTIONS -->
+        <div class="instructions-block" id="instructions-block">
+          <button class="section-close" onclick="toggleInstructions()" title="Ocultar">✕</button>
+          <div class="instructions-label">📋 Instruções</div>
+          <div class="instructions-text editable" contenteditable="true" data-placeholder="Escreva as instruções gerais...">Leia atentamente todas as questões antes de responder. Boa sorte!</div>
+        </div>
+
+        <!-- QUESTIONS -->
+        <div id="questions-container" class="questions-container"></div>
+
+        <!-- EMPTY STATE -->
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon">📄</div>
+          <div class="empty-title">Nenhuma questão adicionada</div>
+          <div class="empty-subtitle">Use o menu lateral para adicionar questões</div>
+          <div class="empty-actions">
+            <button class="empty-btn" onclick="addQuestion('multiple-choice')">+ Múltipla Escolha</button>
+            <button class="empty-btn" onclick="addQuestion('multiple-choice-2col')">+ Múltipla Escolha (2 Col)</button>
+            <button class="empty-btn" onclick="addQuestion('discursive')">+ Discursiva (Linhas)</button>
+            <button class="empty-btn" onclick="addQuestion('discursive-empty')">+ Discursiva (Vazia)</button>
+            <button class="empty-btn" onclick="addQuestion('true-false')">+ V ou F</button>
+          </div>
+        </div>
+
+        <!-- ANSWER KEY -->
+        <div id="answer-key-section" class="answer-key-section" style="display:none">
+          <div class="answer-key-header">📋 GABARITO</div>
+          <div id="answer-key-content" class="answer-key-content"></div>
+        </div>
+
+        <footer class="doc-footer">
+          <div class="footer-text editable" contenteditable="true" data-placeholder="Rodapé...">Professor(a): _________________________________ &nbsp;&nbsp; Visto: _______</div>
+        </footer>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div id="settings-modal" class="modal-overlay" style="display:none" onclick="closeSettingsOutside(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span>⚙ Estilo &amp; Tema</span>
+      <button class="modal-close" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-group">
+        <label class="settings-label">🎨 Cor Principal</label>
+        <div class="color-presets">
+          <button class="color-swatch" style="background:#4f46e5" onclick="setThemeColor('#4f46e5','#e0e7ff','#312e81')" title="Índigo"></button>
+          <button class="color-swatch" style="background:#0ea5e9" onclick="setThemeColor('#0ea5e9','#e0f2fe','#075985')" title="Azul"></button>
+          <button class="color-swatch" style="background:#10b981" onclick="setThemeColor('#10b981','#d1fae5','#065f46')" title="Verde"></button>
+          <button class="color-swatch" style="background:#f59e0b" onclick="setThemeColor('#f59e0b','#fef3c7','#78350f')" title="Âmbar"></button>
+          <button class="color-swatch" style="background:#ef4444" onclick="setThemeColor('#ef4444','#fee2e2','#7f1d1d')" title="Vermelho"></button>
+          <button class="color-swatch" style="background:#8b5cf6" onclick="setThemeColor('#8b5cf6','#ede9fe','#4c1d95')" title="Violeta"></button>
+          <button class="color-swatch" style="background:#ec4899" onclick="setThemeColor('#ec4899','#fce7f3','#831843')" title="Rosa"></button>
+          <button class="color-swatch" style="background:#14b8a6" onclick="setThemeColor('#14b8a6','#ccfbf1','#134e4a')" title="Teal"></button>
+          <button class="color-swatch" style="background:#f97316" onclick="setThemeColor('#f97316','#ffedd5','#7c2d12')" title="Laranja"></button>
+          <button class="color-swatch" style="background:#06b6d4" onclick="setThemeColor('#06b6d4','#cffafe','#164e63')" title="Ciano"></button>
+          <button class="color-swatch" style="background:#84cc16" onclick="setThemeColor('#84cc16','#ecfccb','#365314')" title="Lima"></button>
+          <button class="color-swatch" style="background:#6366f1" onclick="setThemeColor('#6366f1','#e0e7ff','#3730a3')" title="Azul Royal"></button>
+          <button class="color-swatch" style="background:#1e293b" onclick="setThemeColor('#1e293b','#e2e8f0','#0f172a')" title="Azul Escuro"></button>
+          <button class="color-swatch" style="background:#111111" onclick="setThemeColor('#111111','#f3f3f3','#000000')" title="Preto"></button>
+          <button class="color-swatch" style="background:#7c3aed" onclick="setThemeColor('#7c3aed','#ede9fe','#3b0764')" title="Roxo"></button>
+          <button class="color-swatch" style="background:#be185d" onclick="setThemeColor('#be185d','#fdf2f8','#500724')" title="Pink Escuro"></button>
+        </div>
+        <div class="custom-color-row premium-only-setting" id="custom-color-row">
+          <label>Cor personalizada:</label>
+          <input type="color" id="custom-color-picker" value="#4f46e5" oninput="setThemeColorCustom(this.value)"/>
+          <span class="premium-lock-hint">👑 Premium</span>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <label class="settings-label">✍ Fonte</label>
+        <select id="font-select" class="settings-select" onchange="setFont(this.value)">
+          <option value="'Inter', sans-serif">Inter (Padrão)</option>
+          <option value="'Outfit', sans-serif">Outfit (Moderno)</option>
+          <option value="'Georgia', serif">Georgia (Clássico)</option>
+          <option value="'Courier New', monospace">Courier New</option>
+          <option value="'Arial', sans-serif">Arial</option>
+          <option value="'Times New Roman', serif">Times New Roman</option>
+        </select>
+      </div>
+
+      <div class="settings-group">
+        <label class="settings-label">📏 Tamanho do Texto</label>
+        <div class="range-row">
+          <input type="range" id="font-size-range" min="10" max="18" value="13" oninput="setFontSize(this.value)"/>
+          <span id="font-size-display" class="range-value">13px</span>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <label class="settings-label">🎭 Estilo Visual</label>
+        <div class="style-presets">
+          <button class="style-preset-btn active" id="style-formal" onclick="setStyle('formal')">Formal</button>
+          <button class="style-preset-btn" id="style-modern" onclick="setStyle('modern')">Moderno</button>
+          <button class="style-preset-btn" id="style-kids" onclick="setStyle('kids')">Infantil</button>
+          <button class="style-preset-btn" id="style-minimal" onclick="setStyle('minimal')">Minimalista</button>
+          <button class="style-preset-btn" id="style-dark" onclick="setStyle('dark')">Escuro</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <label class="settings-label">📐 Espaçamento entre Questões</label>
+        <div class="range-row">
+          <input type="range" id="spacing-range" min="4" max="40" value="20" oninput="setQSpacing(this.value)"/>
+          <span id="spacing-display" class="range-value">20px</span>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <label class="settings-label">🔢 Numeração</label>
+        <select id="numbering-select" class="settings-select" onchange="setNumbering(this.value)">
+          <option value="numeric">1, 2, 3...</option>
+          <option value="alpha-upper">A, B, C...</option>
+          <option value="roman">I, II, III...</option>
+          <option value="none">Sem numeração</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:rgba(255,255,255,0.7);margin-top:4px;cursor:pointer;">
+          <input type="checkbox" id="circle-numbers-check" checked onchange="toggleNumberCircles(this.checked)" style="accent-color:var(--theme-color);">
+          Destacar números com círculo
+        </label>
+      </div>
+
+      <div class="settings-group premium-only-setting" id="margin-settings-group">
+        <label class="settings-label">📄 Margem da Folha (cm) <span class="premium-lock-hint">👑 Premium</span></label>
+        <div class="range-row">
+          <input type="range" id="margin-range" min="1" max="4" step="0.5" value="1.8" oninput="setMargin(this.value)"/>
+          <span id="margin-display" class="range-value">1.8cm</span>
+        </div>
+      </div>
+
+      <div class="settings-group" style="margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); text-align: center;">
+        <p style="font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-bottom: 8px;">Tem alguma ideia para melhorar o EduBuilder?</p>
+        <a href="mailto:linuxha43@gmail.com?subject=Sugestões para o EduBuilder" style="display: inline-block; padding: 6px 12px; background: rgba(255,255,255,0.1); color: #fff; text-decoration: none; border-radius: 6px; font-size: 0.85rem; transition: background 0.2s;">✉️ Enviar Sugestões</a>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn" onclick="closeSettings()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="auth-modal" class="modal-overlay" style="display:none" onclick="closeAuthOutside(event)">
+  <div class="modal-box auth-modal-box">
+    <div class="modal-header">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Entrar</button>
+        <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Cadastrar</button>
+      </div>
+      <button class="modal-close" onclick="closeAuthModal()">✕</button>
+    </div>
+    <div class="modal-body auth-modal-body">
+      <div id="auth-error" class="auth-error" style="display:none"></div>
+
+      <!-- Login -->
+      <div id="auth-panel-login">
+        <button class="google-btn" onclick="handleGoogleAuth()">
+          <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.258h2.908c1.703-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+          Continuar com Google
+        </button>
+        <div class="auth-divider"><span>ou</span></div>
+        <input class="auth-input" id="login-email" type="email" placeholder="E-mail"/>
+        <input class="auth-input" id="login-password" type="password" placeholder="Senha"/>
+        <button class="auth-submit-btn" onclick="handleEmailLogin()">Entrar</button>
+      </div>
+
+      <!-- Signup -->
+      <div id="auth-panel-signup" style="display:none">
+        <button class="google-btn" onclick="handleGoogleAuth()">
+          <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.258h2.908c1.703-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>
+          Cadastrar com Google
+        </button>
+        <div class="auth-divider"><span>ou</span></div>
+        <input class="auth-input" id="signup-name" type="text" placeholder="Seu nome"/>
+        <input class="auth-input" id="signup-email" type="email" placeholder="E-mail"/>
+        <input class="auth-input" id="signup-password" type="password" placeholder="Senha (mín. 6 caracteres)"/>
+        <button class="auth-submit-btn" onclick="handleEmailSignup()">Criar Conta</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div id="profile-modal" class="modal-overlay" style="display:none" onclick="closeProfileOutside(event)">
+  <div class="modal-box profile-modal-box">
+    <div class="modal-header">
+      <span>👤 Meu Perfil</span>
+      <button class="modal-close" onclick="closeProfileModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="profile-avatar-row">
+        <div class="profile-avatar-lg" id="profile-avatar-lg"></div>
+        <div>
+          <div class="profile-name" id="profile-name">—</div>
+          <div class="profile-email" id="profile-email">—</div>
+        </div>
+      </div>
+      <div class="profile-plan-card" id="profile-plan-card">
+        <div class="plan-badge" id="plan-badge">FREE</div>
+        <div class="plan-desc" id="plan-desc">Acesso básico</div>
+        <div class="plan-expiry" id="plan-expiry" style="display:none"></div>
+      </div>
+      <button class="upgrade-btn" onclick="openUpgradeModal()">⭐ Assinar Premium</button>
+      <button class="auth-signout-btn" onclick="handleSignOut()">Sair da conta</button>
+    </div>
+  </div>
+</div>
+
+<!-- UPGRADE MODAL -->
+<div id="upgrade-modal" class="modal-overlay" style="display:none" onclick="closeUpgradeOutside(event)">
+  <div class="modal-box upgrade-modal-box">
+    <div class="modal-header">
+      <span>👑 EduBuilder Premium</span>
+      <button class="modal-close" onclick="closeUpgradeModal()">✕</button>
+    </div>
+    <div class="modal-body upgrade-body">
+      <div class="upgrade-hero">
+        <div class="upgrade-crown">👑</div>
+        <h2 class="upgrade-title">Desbloqueie tudo</h2>
+        <p class="upgrade-subtitle">Exporte PDFs ilimitados com todos os tipos de questão</p>
+      </div>
+      <div class="upgrade-features">
+        <div class="upgrade-feature">✅ Múltipla Escolha (2 Colunas)</div>
+        <div class="upgrade-feature">✅ Verdadeiro / Falso</div>
+        <div class="upgrade-feature">✅ Tabela</div>
+        <div class="upgrade-feature">✅ Controle de Margem</div>
+        <div class="upgrade-feature">✅ Cor personalizada</div>
+        <div class="upgrade-feature">✅ Exportação PDF ilimitada</div>
+      </div>
+      <div class="upgrade-plans">
+        <div class="upgrade-plan-card selected" data-plan="mensal">
+          <div class="plan-period">Mensal</div>
+          <div class="plan-price">R$ 9,90<span>/mês</span></div>
+        </div>
+        <div class="upgrade-plan-card" data-plan="anual">
+          <div class="plan-period">Anual <span class="plan-save">-40%</span></div>
+          <div class="plan-price">R$ 5,90<span>/mês</span></div>
+        </div>
+      </div>
+      <button class="upgrade-cta-btn" onclick="handleUpgradeClick()">Assinar Agora 🚀</button>
+      <p class="upgrade-note">Cancele quando quiser. Sem taxas ocultas.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TEMPLATES ===== -->
+
+<template id="tpl-multiple-choice">
+  <div class="question-block" data-type="multiple-choice">
+    <div class="question-toolbar">
+      <span class="q-type-badge">Múltipla Escolha</span>
+      <div class="q-toolbar-actions">
+        <button class="q-tool-btn" onclick="addImageToQuestion(this)" title="Imagem na questão">🖼</button>
+        <button class="q-tool-btn" onclick="duplicateQuestion(this)" title="Duplicar">⧉</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,-1)" title="↑">↑</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,1)" title="↓">↓</button>
+        <button class="q-tool-btn danger" onclick="removeQuestion(this)">✕</button>
+      </div>
+    </div>
+    <div class="question-image-area" style="display:none">
+      <div class="q-img-resizable">
+        <img class="q-img" src="" alt="Imagem"/>
+      </div>
+      <button class="q-img-remove" onclick="removeQuestionImage(this)">✕ Remover imagem</button>
+      <input type="file" class="q-img-upload" accept="image/*" style="display:none" onchange="handleQuestionImageUpload(event,this)"/>
+    </div>
+    <div class="question-body">
+      <div class="question-number-badge"></div>
+      <div class="question-text editable" contenteditable="true" data-placeholder="Enunciado da questão...">Enunciado da questão</div>
+    </div>
+    <div class="mc-layout">
+      <div class="mc-alts-col">
+        <div class="alternatives-list">
+          <div class="alternative-item"><span class="alt-circle">A</span><div class="alt-text editable" contenteditable="true">Alternativa A</div><div class="alt-actions"><button class="alt-correct-btn" onclick="markCorrect(this)">✓</button><button class="alt-remove-btn" onclick="removeAlternative(this)">✕</button></div></div>
+          <div class="alternative-item"><span class="alt-circle">B</span><div class="alt-text editable" contenteditable="true">Alternativa B</div><div class="alt-actions"><button class="alt-correct-btn" onclick="markCorrect(this)">✓</button><button class="alt-remove-btn" onclick="removeAlternative(this)">✕</button></div></div>
+          <div class="alternative-item"><span class="alt-circle">C</span><div class="alt-text editable" contenteditable="true">Alternativa C</div><div class="alt-actions"><button class="alt-correct-btn" onclick="markCorrect(this)">✓</button><button class="alt-remove-btn" onclick="removeAlternative(this)">✕</button></div></div>
+          <div class="alternative-item"><span class="alt-circle">D</span><div class="alt-text editable" contenteditable="true">Alternativa D</div><div class="alt-actions"><button class="alt-correct-btn" onclick="markCorrect(this)">✓</button><button class="alt-remove-btn" onclick="removeAlternative(this)">✕</button></div></div>
+        </div>
+        <div class="question-footer-bar"><button class="add-alt-btn" onclick="addAlternative(this)">+ Alternativa</button></div>
+      </div>
+      <div class="mc-side-image">
+        <div class="mc-side-ph" onclick="triggerMCSideUpload(this)">🖼<br><small>Inserir imagem lateral</small></div>
+        <div class="q-img-resizable mc-img-wrap" style="display:none"><img class="mc-side-img" src="" alt=""/></div>
+        <button class="q-img-remove mc-img-rm" onclick="removeMCSideImage(this)" style="display:none">✕ Remover</button>
+        <input type="file" class="mc-side-upload" accept="image/*" style="display:none" onchange="handleMCSideUpload(event,this)"/>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-multiple-choice-2col">
+  <div class="question-block" data-type="multiple-choice-2col">
+    <div class="question-toolbar">
+      <span class="q-type-badge">Múltipla Escolha (2 Colunas)</span>
+      <div class="q-toolbar-actions">
+        <button class="q-tool-btn" onclick="addImageToQuestion(this)" title="Imagem na questão">🖼</button>
+        <button class="q-tool-btn" onclick="duplicateQuestion(this)" title="Duplicar">⧉</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,-1)" title="↑">↑</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,1)" title="↓">↓</button>
+        <button class="q-tool-btn danger" onclick="removeQuestion(this)">✕</button>
+      </div>
+    </div>
+    <div class="question-image-area" style="display:none">
+      <div class="q-img-resizable">
+        <img class="q-img" src="" alt="Imagem"/>
+      </div>
+      <button class="q-img-remove" onclick="removeQuestionImage(this)">✕ Remover imagem</button>
+      <input type="file" class="q-img-upload" accept="image/*" style="display:none" onchange="handleQuestionImageUpload(event,this)"/>
+    </div>
+    <div class="question-body">
+      <div class="question-number-badge"></div>
+      <div class="question-text editable" contenteditable="true" data-placeholder="Enunciado da questão...">Enunciado da questão</div>
+    </div>
+    <div class="mc-layout-2col" style="display:flex; gap:16px; width:100%;">
+      <div class="mc-col" style="flex:1;">
+        <div class="alternatives-list-2col" style="display:flex; flex-direction:column; gap:4px;">
+          <div class="alternative-item"><span class="alt-circle">A</span><div class="alt-text editable" contenteditable="true">Alternativa A</div><div class="alt-actions"><button class="alt-correct-btn" onclick="markCorrect(this)">✓</button><button class="alt-remove-btn" onclick="removeAlternative(this)">✕</button></div></div>
+          <div class="alternative-item"><span class="alt-circle">B</span><div class="alt-text editable" contenteditable="true">Alternativa B</div><div class="alt-actions"><button class="alt-correct-btn" onclick="markCorrect(this)">✓</button><button class="alt-remove-btn" onclick="removeAlternative(this)">✕</button></div></div>
+        </div>
+        <div class="question-footer-bar"><button class="add-alt-btn" onclick="addAlternative(this)">+ Alternativa Esq.</button></div>
+      </div>
+      <div class="mc-col" style="flex:1;">
+        <div class="alternatives-list-2col" style="display:flex; flex-direction:column; gap:4px;">
+          <div class="alternative-item"><span class="alt-circle">C</span><div class="alt-text editable" contenteditable="true">Alternativa C</div><div class="alt-actions"><button class="alt-correct-btn" onclick="markCorrect(this)">✓</button><button class="alt-remove-btn" onclick="removeAlternative(this)">✕</button></div></div>
+          <div class="alternative-item"><span class="alt-circle">D</span><div class="alt-text editable" contenteditable="true">Alternativa D</div><div class="alt-actions"><button class="alt-correct-btn" onclick="markCorrect(this)">✓</button><button class="alt-remove-btn" onclick="removeAlternative(this)">✕</button></div></div>
+        </div>
+        <div class="question-footer-bar"><button class="add-alt-btn" onclick="addAlternative(this)">+ Alternativa Dir.</button></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-true-false">
+  <div class="question-block" data-type="true-false">
+    <div class="question-toolbar">
+      <span class="q-type-badge">Verdadeiro / Falso</span>
+      <div class="q-toolbar-actions">
+        <button class="q-tool-btn" onclick="addImageToQuestion(this)">🖼</button>
+        <button class="q-tool-btn" onclick="duplicateQuestion(this)">⧉</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,-1)">↑</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,1)">↓</button>
+        <button class="q-tool-btn danger" onclick="removeQuestion(this)">✕</button>
+      </div>
+    </div>
+    <div class="question-image-area" style="display:none">
+      <div class="q-img-resizable"><img class="q-img" src="" alt=""/></div>
+      <button class="q-img-remove" onclick="removeQuestionImage(this)">✕ Remover imagem</button>
+      <input type="file" class="q-img-upload" accept="image/*" style="display:none" onchange="handleQuestionImageUpload(event,this)"/>
+    </div>
+    <div class="question-body">
+      <div class="question-number-badge"></div>
+      <div class="question-text editable" contenteditable="true" data-placeholder="Instrução...">Julgue os itens como (V) Verdadeiro ou (F) Falso:</div>
+    </div>
+    <div class="tf-list">
+      <div class="tf-item"><div class="tf-bubbles"><span class="tf-bubble v">V</span><span class="tf-bubble f">F</span></div><div class="tf-text editable" contenteditable="true">Item 1</div><div class="alt-actions"><select class="tf-answer-select"><option value="">--</option><option value="V">V</option><option value="F">F</option></select><button class="alt-remove-btn" onclick="removeTfItem(this)">✕</button></div></div>
+      <div class="tf-item"><div class="tf-bubbles"><span class="tf-bubble v">V</span><span class="tf-bubble f">F</span></div><div class="tf-text editable" contenteditable="true">Item 2</div><div class="alt-actions"><select class="tf-answer-select"><option value="">--</option><option value="V">V</option><option value="F">F</option></select><button class="alt-remove-btn" onclick="removeTfItem(this)">✕</button></div></div>
+      <div class="tf-item"><div class="tf-bubbles"><span class="tf-bubble v">V</span><span class="tf-bubble f">F</span></div><div class="tf-text editable" contenteditable="true">Item 3</div><div class="alt-actions"><select class="tf-answer-select"><option value="">--</option><option value="V">V</option><option value="F">F</option></select><button class="alt-remove-btn" onclick="removeTfItem(this)">✕</button></div></div>
+    </div>
+    <div class="question-footer-bar">
+      <button class="add-alt-btn" onclick="addTfItem(this)">+ Item</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-fill-blank">
+  <div class="question-block" data-type="fill-blank">
+    <div class="question-toolbar">
+      <span class="q-type-badge">Completar Lacunas</span>
+      <div class="q-toolbar-actions">
+        <button class="q-tool-btn" onclick="addImageToQuestion(this)">🖼</button>
+        <button class="q-tool-btn" onclick="duplicateQuestion(this)">⧉</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,-1)">↑</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,1)">↓</button>
+        <button class="q-tool-btn danger" onclick="removeQuestion(this)">✕</button>
+      </div>
+    </div>
+    <div class="question-image-area" style="display:none">
+      <div class="q-img-resizable"><img class="q-img" src="" alt=""/></div>
+      <button class="q-img-remove" onclick="removeQuestionImage(this)">✕ Remover imagem</button>
+      <input type="file" class="q-img-upload" accept="image/*" style="display:none" onchange="handleQuestionImageUpload(event,this)"/>
+    </div>
+    <div class="question-body">
+      <div class="question-number-badge"></div>
+      <div class="question-text editable" contenteditable="true" data-placeholder="Complete: O Brasil é a _______ maior nação do mundo.">Complete: O Brasil é a _______ maior nação do mundo.</div>
+    </div>
+    <div class="fill-blank-area">
+      <div class="blank-lines">
+        <div class="blank-line-row"><div class="blank-underline"></div></div>
+      </div>
+      <div class="fill-answer-label">Gabarito:</div>
+      <div class="editable fill-answer-text" contenteditable="true" data-placeholder="Resposta esperada..."></div>
+    </div>
+    <div class="question-footer-bar">
+      <button class="add-alt-btn" onclick="addBlankLine(this)">+ Linha</button>
+      <button class="add-alt-btn" onclick="removeBlankLine(this)">− Linha</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-discursive">
+  <div class="question-block" data-type="discursive">
+    <div class="question-toolbar">
+      <span class="q-type-badge">Discursiva</span>
+      <div class="q-toolbar-actions">
+        <button class="q-tool-btn" onclick="addImageToQuestion(this)">🖼</button>
+        <button class="q-tool-btn" onclick="duplicateQuestion(this)">⧉</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,-1)">↑</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,1)">↓</button>
+        <button class="q-tool-btn danger" onclick="removeQuestion(this)">✕</button>
+      </div>
+    </div>
+    <div class="question-image-area" style="display:none">
+      <div class="q-img-resizable"><img class="q-img" src="" alt=""/></div>
+      <button class="q-img-remove" onclick="removeQuestionImage(this)">✕ Remover imagem</button>
+      <input type="file" class="q-img-upload" accept="image/*" style="display:none" onchange="handleQuestionImageUpload(event,this)"/>
+    </div>
+    <div class="question-body">
+      <div class="question-number-badge"></div>
+      <div class="question-text editable" contenteditable="true" data-placeholder="Enunciado discursivo...">Explique com suas palavras:</div>
+    </div>
+    <div class="discursive-area">
+      <div class="discursive-lines"><div class="disc-line"></div></div>
+      <div class="fill-answer-label" style="margin-top:8px">Gabarito / critérios (opcional):</div>
+      <div class="discursive-answer-hint editable fill-answer-text" contenteditable="true" data-placeholder="Critérios de correção..."></div>
+    </div>
+    <div class="question-footer-bar">
+      <button class="add-alt-btn" onclick="addDiscLine(this)">+ Linha</button>
+      <button class="add-alt-btn" onclick="removeDiscLine(this)">− Linha</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-discursive-empty">
+  <div class="question-block" data-type="discursive-empty">
+    <div class="question-toolbar">
+      <span class="q-type-badge">Discursiva (Vazia)</span>
+      <div class="q-toolbar-actions">
+        <button class="q-tool-btn" onclick="addImageToQuestion(this)">🖼</button>
+        <button class="q-tool-btn" onclick="duplicateQuestion(this)">⧉</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,-1)">↑</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,1)">↓</button>
+        <button class="q-tool-btn danger" onclick="removeQuestion(this)">✕</button>
+      </div>
+    </div>
+    <div class="question-image-area" style="display:none">
+      <div class="q-img-resizable"><img class="q-img" src="" alt=""/></div>
+      <button class="q-img-remove" onclick="removeQuestionImage(this)">✕ Remover imagem</button>
+      <input type="file" class="q-img-upload" accept="image/*" style="display:none" onchange="handleQuestionImageUpload(event,this)"/>
+    </div>
+    <div class="question-body">
+      <div class="question-number-badge"></div>
+      <div class="question-text editable" contenteditable="true" data-placeholder="Pergunta discursiva...">Explique com suas palavras:</div>
+    </div>
+    <div class="discursive-area">
+      <div class="empty-space-area" style="height: 100px; width: 100%;"></div>
+    </div>
+    <div class="question-footer-bar">
+      <button class="add-alt-btn" onclick="changeEmptySpace(this, 20)">+ Espaço</button>
+      <button class="add-alt-btn" onclick="changeEmptySpace(this, -20)">− Espaço</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-word-bank">
+  <div class="question-block" data-type="word-bank">
+    <div class="question-toolbar">
+      <span class="q-type-badge">Banco de Palavras</span>
+      <div class="q-toolbar-actions">
+        <button class="q-tool-btn" onclick="addImageToQuestion(this)">🖼</button>
+        <button class="q-tool-btn" onclick="duplicateQuestion(this)">⧉</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,-1)">↑</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,1)">↓</button>
+        <button class="q-tool-btn danger" onclick="removeQuestion(this)">✕</button>
+      </div>
+    </div>
+    <div class="question-image-area" style="display:none">
+      <div class="q-img-resizable"><img class="q-img" src="" alt=""/></div>
+      <button class="q-img-remove" onclick="removeQuestionImage(this)">✕ Remover imagem</button>
+      <input type="file" class="q-img-upload" accept="image/*" style="display:none" onchange="handleQuestionImageUpload(event,this)"/>
+    </div>
+    <div class="question-body">
+      <div class="question-number-badge"></div>
+      <div class="question-text editable" contenteditable="true" data-placeholder="Use as palavras do quadro para completar...">Use as palavras do quadro para completar as lacunas:</div>
+    </div>
+    <div class="word-bank-box">
+      <div class="word-bank-label">📦 Banco de Palavras</div>
+      <div class="word-bank-words editable" contenteditable="true" data-placeholder="palavra1 | palavra2 | palavra3 | palavra4">fotossíntese | clorofila | luz solar | oxigênio | gás carbônico</div>
+    </div>
+    <div class="fill-blank-area">
+      <div class="blank-lines">
+        <div class="blank-line-row"><span class="blank-num">1.</span><div class="blank-underline"></div></div>
+      </div>
+      <div class="fill-answer-label">Gabarito:</div>
+      <div class="editable fill-answer-text" contenteditable="true" data-placeholder="1. fotossíntese | 2. clorofila | 3. luz solar"></div>
+    </div>
+    <div class="question-footer-bar">
+      <button class="add-alt-btn" onclick="addBlankLine(this)">+ Linha</button>
+      <button class="add-alt-btn" onclick="removeBlankLine(this)">− Linha</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-matching">
+  <div class="question-block" data-type="matching">
+    <div class="question-toolbar">
+      <span class="q-type-badge">Associação</span>
+      <div class="q-toolbar-actions">
+        <button class="q-tool-btn" onclick="addImageToQuestion(this)">🖼</button>
+        <button class="q-tool-btn" onclick="duplicateQuestion(this)">⧉</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,-1)">↑</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,1)">↓</button>
+        <button class="q-tool-btn danger" onclick="removeQuestion(this)">✕</button>
+      </div>
+    </div>
+    <div class="question-image-area" style="display:none">
+      <div class="q-img-resizable"><img class="q-img" src="" alt=""/></div>
+      <button class="q-img-remove" onclick="removeQuestionImage(this)">✕ Remover imagem</button>
+      <input type="file" class="q-img-upload" accept="image/*" style="display:none" onchange="handleQuestionImageUpload(event,this)"/>
+    </div>
+    <div class="question-body">
+      <div class="question-number-badge"></div>
+      <div class="question-text editable" contenteditable="true" data-placeholder="Associe a coluna A com a coluna B:">Associe a coluna A com a coluna B:</div>
+    </div>
+    <div class="matching-grid">
+      <div class="matching-col col-a">
+        <div class="matching-col-header">Coluna A</div>
+        <div class="matching-items-a">
+          <div class="matching-item-a"><span class="match-num">1.</span><div class="editable match-text" contenteditable="true">Item 1</div></div>
+          <div class="matching-item-a"><span class="match-num">2.</span><div class="editable match-text" contenteditable="true">Item 2</div></div>
+          <div class="matching-item-a"><span class="match-num">3.</span><div class="editable match-text" contenteditable="true">Item 3</div></div>
+          <div class="matching-item-a"><span class="match-num">4.</span><div class="editable match-text" contenteditable="true">Item 4</div></div>
+        </div>
+      </div>
+      <div class="matching-col col-b">
+        <div class="matching-col-header">Coluna B</div>
+        <div class="matching-items-b">
+          <div class="matching-item-b"><span class="match-letter">( &nbsp; )</span><div class="editable match-text" contenteditable="true">Correspondência A</div></div>
+          <div class="matching-item-b"><span class="match-letter">( &nbsp; )</span><div class="editable match-text" contenteditable="true">Correspondência B</div></div>
+          <div class="matching-item-b"><span class="match-letter">( &nbsp; )</span><div class="editable match-text" contenteditable="true">Correspondência C</div></div>
+          <div class="matching-item-b"><span class="match-letter">( &nbsp; )</span><div class="editable match-text" contenteditable="true">Correspondência D</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="question-footer-bar">
+      <button class="add-alt-btn" onclick="addMatchingPair(this)">+ Par</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-ordering">
+  <div class="question-block" data-type="ordering">
+    <div class="question-toolbar">
+      <span class="q-type-badge">Ordenação</span>
+      <div class="q-toolbar-actions">
+        <button class="q-tool-btn" onclick="addImageToQuestion(this)">🖼</button>
+        <button class="q-tool-btn" onclick="duplicateQuestion(this)">⧉</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,-1)">↑</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,1)">↓</button>
+        <button class="q-tool-btn danger" onclick="removeQuestion(this)">✕</button>
+      </div>
+    </div>
+    <div class="question-image-area" style="display:none">
+      <div class="q-img-resizable"><img class="q-img" src="" alt=""/></div>
+      <button class="q-img-remove" onclick="removeQuestionImage(this)">✕ Remover imagem</button>
+      <input type="file" class="q-img-upload" accept="image/*" style="display:none" onchange="handleQuestionImageUpload(event,this)"/>
+    </div>
+    <div class="question-body">
+      <div class="question-number-badge"></div>
+      <div class="question-text editable" contenteditable="true" data-placeholder="Numere na ordem correta:">Numere os itens na ordem correta:</div>
+    </div>
+    <div class="ordering-list">
+      <div class="ordering-item"><div class="order-box">( &nbsp; )</div><div class="editable order-text" contenteditable="true">Etapa A</div><button class="alt-remove-btn" onclick="removeOrderItem(this)">✕</button></div>
+      <div class="ordering-item"><div class="order-box">( &nbsp; )</div><div class="editable order-text" contenteditable="true">Etapa B</div><button class="alt-remove-btn" onclick="removeOrderItem(this)">✕</button></div>
+      <div class="ordering-item"><div class="order-box">( &nbsp; )</div><div class="editable order-text" contenteditable="true">Etapa C</div><button class="alt-remove-btn" onclick="removeOrderItem(this)">✕</button></div>
+      <div class="ordering-item"><div class="order-box">( &nbsp; )</div><div class="editable order-text" contenteditable="true">Etapa D</div><button class="alt-remove-btn" onclick="removeOrderItem(this)">✕</button></div>
+    </div>
+    <div class="fill-answer-label" style="padding:0 16px 4px">Gabarito:</div>
+    <div class="editable fill-answer-text" style="margin:0 16px 8px" contenteditable="true" data-placeholder="Ex: C - A - D - B"></div>
+    <div class="question-footer-bar">
+      <button class="add-alt-btn" onclick="addOrderItem(this)">+ Item</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-table">
+  <div class="question-block" data-type="table">
+    <div class="question-toolbar">
+      <span class="q-type-badge">Tabela</span>
+      <div class="q-toolbar-actions">
+        <button class="q-tool-btn" onclick="addImageToQuestion(this)">🖼</button>
+        <button class="q-tool-btn" onclick="duplicateQuestion(this)">⧉</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,-1)">↑</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,1)">↓</button>
+        <button class="q-tool-btn danger" onclick="removeQuestion(this)">✕</button>
+      </div>
+    </div>
+    <div class="question-image-area" style="display:none">
+      <div class="q-img-resizable"><img class="q-img" src="" alt=""/></div>
+      <button class="q-img-remove" onclick="removeQuestionImage(this)">✕ Remover imagem</button>
+      <input type="file" class="q-img-upload" accept="image/*" style="display:none" onchange="handleQuestionImageUpload(event,this)"/>
+    </div>
+    <div class="question-body">
+      <div class="question-number-badge"></div>
+      <div class="question-text editable" contenteditable="true" data-placeholder="Analise a tabela:">Analise a tabela e responda:</div>
+    </div>
+    <div class="table-container">
+      <table class="q-table">
+        <thead><tr><th class="editable" contenteditable="true">Cabeçalho 1</th><th class="editable" contenteditable="true">Cabeçalho 2</th><th class="editable" contenteditable="true">Cabeçalho 3</th></tr></thead>
+        <tbody>
+          <tr><td class="editable" contenteditable="true">Dado 1</td><td class="editable" contenteditable="true">Dado 2</td><td class="editable" contenteditable="true">Dado 3</td></tr>
+          <tr><td class="editable" contenteditable="true">Dado 4</td><td class="editable" contenteditable="true">Dado 5</td><td class="editable" contenteditable="true">Dado 6</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="discursive-area" style="margin-top:10px">
+      <div class="discursive-lines"><div class="disc-line"></div></div>
+    </div>
+    <div class="question-footer-bar">
+      <button class="add-alt-btn" onclick="addTableRow(this)">+ Linha Tab</button>
+      <button class="add-alt-btn" onclick="addTableCol(this)">+ Coluna</button>
+      <button class="add-alt-btn" onclick="addDiscLine(this)">+ Linha Resp</button>
+      <button class="add-alt-btn" onclick="removeDiscLine(this)">− Linha Resp</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-image-label">
+  <div class="question-block" data-type="image-label">
+    <div class="question-toolbar">
+      <span class="q-type-badge">Imagem + Legenda</span>
+      <div class="q-toolbar-actions">
+        <button class="q-tool-btn" onclick="addImageToQuestion(this)">🖼 Inserir Imagem</button>
+        <button class="q-tool-btn" onclick="duplicateQuestion(this)">⧉</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,-1)">↑</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,1)">↓</button>
+        <button class="q-tool-btn danger" onclick="removeQuestion(this)">✕</button>
+      </div>
+    </div>
+    <div class="question-image-area" style="display:block; padding:12px 16px">
+      <div class="q-img-resizable" style="min-width:200px;min-height:120px">
+        <div class="img-empty-ph" onclick="addImageToQuestion(this.closest('.question-block').querySelector('.q-tool-btn'))">
+          <span>🖼 Clique em "Inserir Imagem" na barra acima</span>
+        </div>
+        <img class="q-img" src="" alt="" style="display:none"/>
+      </div>
+      <button class="q-img-remove" onclick="removeQuestionImage(this)" style="display:none">✕ Remover</button>
+      <input type="file" class="q-img-upload" accept="image/*" style="display:none" onchange="handleQuestionImageUpload(event,this)"/>
+    </div>
+    <div class="question-body">
+      <div class="question-number-badge"></div>
+      <div class="question-text editable" contenteditable="true" data-placeholder="Identifique as partes indicadas na imagem:">Identifique as partes indicadas na imagem:</div>
+    </div>
+    <div class="label-list">
+      <div class="label-item"><span class="label-num">1 →</span><div class="blank-underline" style="flex:1"></div></div>
+      <div class="label-item"><span class="label-num">2 →</span><div class="blank-underline" style="flex:1"></div></div>
+      <div class="label-item"><span class="label-num">3 →</span><div class="blank-underline" style="flex:1"></div></div>
+    </div>
+    <div class="question-footer-bar">
+      <button class="add-alt-btn" onclick="addLabelItem(this)">+ Legenda</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-essay">
+  <div class="question-block" data-type="essay">
+    <div class="question-toolbar">
+      <span class="q-type-badge">Produção de Texto</span>
+      <div class="q-toolbar-actions">
+        <button class="q-tool-btn" onclick="addImageToQuestion(this)">🖼</button>
+        <button class="q-tool-btn" onclick="duplicateQuestion(this)">⧉</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,-1)">↑</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,1)">↓</button>
+        <button class="q-tool-btn danger" onclick="removeQuestion(this)">✕</button>
+      </div>
+    </div>
+    <div class="question-image-area" style="display:none">
+      <div class="q-img-resizable"><img class="q-img" src="" alt=""/></div>
+      <button class="q-img-remove" onclick="removeQuestionImage(this)">✕ Remover imagem</button>
+      <input type="file" class="q-img-upload" accept="image/*" style="display:none" onchange="handleQuestionImageUpload(event,this)"/>
+    </div>
+    <div class="question-body">
+      <div class="question-number-badge"></div>
+      <div class="question-text editable" contenteditable="true" data-placeholder="Tema da produção de texto...">Produza um texto de 10 a 15 linhas sobre o tema:</div>
+    </div>
+    <div class="discursive-area">
+      <div class="discursive-lines"><div class="disc-line"></div></div>
+    </div>
+    <div class="question-footer-bar">
+      <button class="add-alt-btn" onclick="addDiscLine(this)">+ Linha</button>
+      <button class="add-alt-btn" onclick="removeDiscLine(this)">− Linha</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-calculation">
+  <div class="question-block" data-type="calculation">
+    <div class="question-toolbar">
+      <span class="q-type-badge">Cálculo / Resolução</span>
+      <div class="q-toolbar-actions">
+        <button class="q-tool-btn" onclick="addImageToQuestion(this)">🖼</button>
+        <button class="q-tool-btn" onclick="duplicateQuestion(this)">⧉</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,-1)">↑</button>
+        <button class="q-tool-btn" onclick="moveQuestion(this,1)">↓</button>
+        <button class="q-tool-btn danger" onclick="removeQuestion(this)">✕</button>
+      </div>
+    </div>
+    <div class="question-image-area" style="display:none">
+      <div class="q-img-resizable"><img class="q-img" src="" alt=""/></div>
+      <button class="q-img-remove" onclick="removeQuestionImage(this)">✕ Remover imagem</button>
+      <input type="file" class="q-img-upload" accept="image/*" style="display:none" onchange="handleQuestionImageUpload(event,this)"/>
+    </div>
+    <div class="question-body">
+      <div class="question-number-badge"></div>
+      <div class="question-text editable" contenteditable="true" data-placeholder="Resolva a operação / problema...">Resolva e apresente o desenvolvimento completo:</div>
+    </div>
+    <div class="calc-area">
+      <div class="calc-problem editable" contenteditable="true" data-placeholder="Ex: 2x + 5 = 15  →  x = ?">2x + 5 = 15  →  x = ?</div>
+      <div class="calc-workspace">
+        <div class="calc-label">Desenvolvimento:</div>
+        <div class="calc-grid">
+          <div class="calc-line"></div>
+        </div>
+      </div>
+      <div class="calc-answer-row">
+        <button class="section-close" onclick="toggleCalcAnswer(this)" style="top: -2px; right: -2px;" title="Ocultar">✕</button>
+        <span class="calc-answer-label">Resposta:</span>
+        <div class="calc-answer-box"></div>
+      </div>
+    </div>
+    <div class="question-footer-bar">
+      <button class="add-alt-btn" onclick="addCalcLines(this)">+ Linha</button>
+      <button class="add-alt-btn" onclick="removeCalcLine(this)">− Linha</button>
+      <button class="add-alt-btn" onclick="toggleCalcAnswer(this)">± Resposta</button>
+    </div>
+    </div>
+  </div>
+</template>
+
+<!-- Firebase Compat SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="auth.js"></script>
+<script src="app.js?v=8"></script>
+</body>
+</html>
